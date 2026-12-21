@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#070b14">
+<title>势 · 能 · 命 · 运 — 概率视角下的投资成功</title>
+<meta name="description" content="势=分布，能=认知，命=下注，运=落点。一张图看懂负期望右尾的 A 与正期望低波动的 B；含 1/5/20/60 局运气模拟器，并对照 TSP 回测与 Sequoia-X 观察台。">
+<link rel="canonical" href="https://paoshanniu.github.io/shineng-mingyun/">
+<meta property="og:title" content="势 · 能 · 命 · 运 — 概率视角下的投资成功">
+<meta property="og:description" content="势=分布，能=认知，命=下注，运=落点。一张图看懂 A 的「幸运」不等于 B 的「错误」，含可交互的运气模拟器。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://paoshanniu.github.io/shineng-mingyun/">
+<meta property="og:image" content="https://paoshanniu.github.io/shineng-mingyun/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#070b14; --panel:#0c1423; --panel2:#101b2e; --panel3:#14223a;
+  --line:rgba(255,255,255,.085); --line2:rgba(255,255,255,.14);
+  --txt:#e8eef8; --dim:#97a5ba; --dim2:#6c7b91;
+  --gold:#e5b25d; --gold2:#ffd68d; --blue:#63a9ff; --cyan:#4fd1c5;
+  --green:#3dcb96; --red:#f07a72; --orange:#ff9a5c; --violet:#a78bfa;
+  --num:"Bahnschrift","DIN Alternate","Segoe UI",sans-serif;
+  --radius:20px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--txt);line-height:1.72;
+  font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei","PingFang SC","Noto Sans SC",sans-serif;
+  background:
+    radial-gradient(1100px 600px at 82% -8%, rgba(229,178,93,.12), transparent 62%),
+    radial-gradient(1000px 520px at -5% 2%, rgba(99,169,255,.10), transparent 55%),
+    var(--bg);
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px 80px}
+.topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(16px);background:rgba(7,11,20,.78);border-bottom:1px solid var(--line)}
+.topin{max-width:1180px;margin:0 auto;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.07em;color:var(--dim);white-space:nowrap}
+.brand i{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;background:linear-gradient(145deg,#f1bf6d,#b2752c);color:#1a1206;font-style:normal;font-weight:700;font-size:14px}
+.topnav{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.topnav a{font-size:12.5px;color:var(--dim);text-decoration:none;padding:5px 11px;border-radius:99px;border:1px solid transparent;white-space:nowrap}
+.topnav a:hover{color:var(--txt);border-color:var(--line2);background:rgba(255,255,255,.04)}
+
+.hero{padding:64px 0 34px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-90px;top:30px;width:520px;height:320px;background:radial-gradient(closest-side,rgba(229,178,93,.14),transparent);pointer-events:none;filter:blur(4px)}
+.kicker{font-size:12px;letter-spacing:.22em;color:var(--gold);font-weight:600;margin-bottom:14px}
+.hero h1{margin:0;font-size:clamp(58px,9vw,116px);line-height:1.05;letter-spacing:.02em;font-weight:800;color:#f4f7fc}
+.hero h1 .dot{color:var(--gold);opacity:.8;font-weight:400;margin:0 .06em}
+.hero h1 .s1{color:#84baff}.hero h1 .s2{color:#f1c57b}.hero h1 .s3{color:#e8eef8}.hero h1 .s4{color:#f09a92}
+.hero .sub{max-width:820px;margin:24px 0 0;font-size:clamp(17px,2vw,21px);color:#b9c6d9;line-height:1.8}
+.hero .sub b{color:#f2f6fd;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:24px}
+.chip{font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:5px 12px;color:var(--dim);background:rgba(255,255,255,.025)}
+.chip.gold{color:var(--gold2);border-color:rgba(229,178,93,.35);background:rgba(229,178,93,.08)}
+
+section{padding-top:46px}
+.sec-eyebrow{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.sec-no{font-family:var(--num);font-size:12px;color:var(--gold);letter-spacing:.12em}
+.sec-eyebrow:before{content:"";width:22px;height:1px;background:var(--gold);opacity:.7}
+h2{margin:0 0 8px;font-size:clamp(26px,3.2vw,38px);line-height:1.3;font-weight:700;letter-spacing:.01em}
+.sec-desc{color:var(--dim);font-size:15px;max-width:840px;margin:0 0 24px}
+
+.card{background:linear-gradient(180deg,rgba(255,255,255,.032),rgba(255,255,255,.012)),var(--panel);border:1px solid var(--line);border-radius:var(--radius)}
+.quote{border-left:3px solid var(--gold);padding:18px 22px;background:rgba(229,178,93,.055);border-radius:0 16px 16px 0;color:#e9d7b4;font-size:16.5px;line-height:1.85;margin:24px 0}
+.quote b{color:var(--gold2)}
+.quote cite{display:block;font-style:normal;color:var(--dim2);font-size:12.5px;margin-top:6px}
+
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.fc{padding:18px 18px 16px;position:relative;overflow:hidden}
+.fc .bar{position:absolute;left:0;top:0;width:100%;height:3px}
+.fc.s1 .bar{background:linear-gradient(90deg,#63a9ff,transparent)}
+.fc.s2 .bar{background:linear-gradient(90deg,#e5b25d,transparent)}
+.fc.s3 .bar{background:linear-gradient(90deg,#cf9bff,transparent)}
+.fc.s4 .bar{background:linear-gradient(90deg,#f07a72,transparent)}
+.fc-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fc-idx{font-family:var(--num);font-size:12px;color:var(--dim2);letter-spacing:.12em}
+.pill{font-size:11px;border-radius:99px;padding:2px 9px;border:1px solid var(--line2);color:var(--dim);white-space:nowrap}
+.pill.blue{color:#a9ceff;border-color:rgba(99,169,255,.34)}
+.pill.gold{color:var(--gold2);border-color:rgba(229,178,93,.38)}
+.pill.violet{color:#cdbcff;border-color:rgba(167,139,250,.4)}
+.pill.red{color:#ffb2aa;border-color:rgba(240,122,114,.4)}
+.fc-han{font-size:52px;font-weight:800;line-height:1.05;margin-top:8px;letter-spacing:.05em}
+.fc.s1 .fc-han{color:#8fc0ff}.fc.s2 .fc-han{color:#f0c57d}.fc.s3 .fc-han{color:#d7b5ff}.fc.s4 .fc-han{color:#ff9d94}
+.fc-en{font-family:var(--num);font-size:11px;color:var(--dim2);letter-spacing:.12em;margin-top:2px}
+.fc blockquote{margin:14px 0 14px;padding:0;border:0;font-size:14.5px;color:#cfd9e8;line-height:1.78}
+.fc dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:5px 9px;font-size:12.5px;color:var(--dim)}
+.fc dt{color:var(--dim2);white-space:nowrap}
+.fc dd{margin:0;color:#c7d2e2}
+.flowline{display:flex;align-items:center;gap:10px;margin:18px 0 18px;color:var(--dim2);font-size:12.5px;flex-wrap:wrap}
+.flowline .fl{display:inline-flex;align-items:center;gap:8px;color:#b9c8dc;border:1px solid var(--line);border-radius:99px;padding:4px 12px;background:rgba(255,255,255,.02);font-size:12.5px}
+.flowline .fl b{font-weight:700;letter-spacing:.06em}
+.flowline .arr{color:var(--dim2)}
+.flowline .foot{margin-left:auto;color:var(--dim2);font-size:12px}
+
+.chartwrap{padding:12px 14px 10px;overflow:hidden}
+.chartwrap svg{display:block;width:100%;height:auto;min-width:0}
+.chart-note{display:flex;gap:16px;flex-wrap:wrap;padding:0 8px 12px;color:var(--dim);font-size:12.5px}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.lg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.legend-a i{background:var(--orange)}.legend-b i{background:var(--cyan)}
+.legend-dot i{background:var(--gold2);border-radius:50%;width:8px;height:8px}
+
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+.readcard{padding:18px 20px}
+.readcard .tag{font-size:11px;letter-spacing:.12em;font-family:var(--num);color:var(--dim2)}
+.readcard h3{margin:4px 0 8px;font-size:18px;font-weight:650}
+.readcard p{margin:0;color:#b7c4d7;font-size:14px;line-height:1.82}
+.readcard.a{border-top:2px solid rgba(255,154,92,.65)}
+.readcard.b{border-top:2px solid rgba(79,209,197,.65)}
+.readcard.a h3{color:#ffbb94}.readcard.b h3{color:#9ae8de}
+.readcard .q{display:block;margin-top:10px;color:var(--dim);font-size:12.5px}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+thead th{font-size:11.5px;color:var(--dim2);font-weight:600;letter-spacing:.06em;background:rgba(255,255,255,.025);white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.num{font-family:var(--num);font-variant-numeric:tabular-nums;white-space:nowrap}
+td.good{color:#8be8c4}td.bad{color:#ffa69d}
+td .muted{color:var(--dim2);font-size:12px}
+
+.simcard{padding:20px 18px 18px;margin-top:16px}
+.simhead{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.simhead h3{margin:0;font-size:17px}
+.simhead .hint{font-size:12.5px;color:var(--dim2)}
+.seg{display:inline-flex;background:rgba(255,255,255,.04);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px}
+.seg button{appearance:none;border:0;background:transparent;color:var(--dim);padding:6px 13px;font-size:13px;border-radius:9px;cursor:pointer;font-family:inherit}
+.seg button.on{background:rgba(229,178,93,.16);color:var(--gold2);box-shadow:inset 0 0 0 1px rgba(229,178,93,.3)}
+.simgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+.simbox{border:1px solid var(--line);border-radius:16px;padding:15px 16px 13px;background:rgba(255,255,255,.018)}
+.simbox.a{border-top:2px solid rgba(255,154,92,.55)}
+.simbox.b{border-top:2px solid rgba(79,209,197,.55)}
+.simbox .who{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:12px;color:var(--dim2);letter-spacing:.03em}
+.simbox .who b{color:#e3ecf8;font-size:13.5px;letter-spacing:0}
+.simbig{font-family:var(--num);font-size:46px;font-weight:650;line-height:1.15;margin-top:4px;letter-spacing:-.01em}
+.simbox.a .simbig{color:#ffb492}.simbox.b .simbig{color:#98e6da}
+.simbig small{font-size:18px;color:var(--dim2);font-weight:500;margin-left:3px}
+.simlbl{font-size:12.5px;color:var(--dim)}
+.simsub{font-size:12.5px;color:var(--dim2);margin-top:5px}
+.simsub b{font-family:var(--num);font-weight:600;color:#c8d5e6}
+.simfoot{margin-top:12px;font-size:12px;color:var(--dim2);line-height:1.8}
+
+.cards3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.trap{padding:18px 18px 16px}
+.trap .tno{font-family:var(--num);font-size:11px;letter-spacing:.12em;color:var(--dim2)}
+.trap h3{ font-size:17px;margin:5px 0 8px;font-weight:650}
+.trap p{margin:0;font-size:13.5px;color:#b5c3d7;line-height:1.82}
+.trap.a h3{color:#ffb492}.trap.b h3{color:#f1c57b}.trap.c h3{color:#d5b9ff}
+.formula{padding:14px 18px;border-radius:14px;border:1px dashed rgba(229,178,93,.28);background:rgba(229,178,93,.04);color:#decfb5;font-size:13.5px;margin-top:14px;line-height:1.9}
+.formula code{font-family:var(--num);color:#ffe1a6;font-size:13.5px;background:rgba(0,0,0,.2);padding:1px 6px;border-radius:5px}
+
+.sys{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.syscard{padding:18px 20px 16px}
+.syscard .sname{font-size:12px;letter-spacing:.1em;font-family:var(--num);color:var(--dim2);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.syscard .sname b{font-weight:500;color:var(--dim)}
+.syscard h3{margin:4px 0 8px;font-size:19px;font-weight:650;line-height:1.4}
+.syscard.a{border-left:3px solid rgba(240,122,114,.7)}
+.syscard.b{border-left:3px solid rgba(99,169,255,.65)}
+.syscard .nums{display:flex;gap:22px;flex-wrap:wrap;margin:10px 0 8px}
+.syscard .nums div{min-width:84px}
+.syscard .nums .v{font-family:var(--num);font-size:23px;font-weight:600;line-height:1.2}
+.syscard .nums .k{font-size:11.5px;color:var(--dim2);margin-top:2px}
+.syscard.a .v{color:#ff9d94}.syscard.b .v{color:#8fc0ff}
+.syscard p{margin:0;color:#b6c4d7;font-size:13.5px;line-height:1.82}
+.syscard .verdict{display:inline-block;margin-top:8px;font-size:12px;border:1px solid var(--line2);border-radius:99px;padding:3px 10px;color:var(--dim)}
+.syscard.a .verdict{border-color:rgba(240,122,114,.4);color:#ffb2aa}
+.syscard.b .verdict{border-color:rgba(99,169,255,.35);color:#a9ceff}
+
+.do{padding:20px 22px;margin-top:14px}
+.do h3{margin:0 0 12px;font-size:17px;font-weight:650}
+.do ol{margin:0;padding-left:20px;display:grid;gap:8px;color:#c2cfdf;font-size:14px}
+.do li::marker{color:var(--gold);font-family:var(--num);font-size:12px}
+.do li b{color:#f0f5fc}
+.closing{margin-top:34px;padding:38px 24px;text-align:center;border-radius:24px;border:1px solid rgba(229,178,93,.22);background:radial-gradient(700px 260px at 50% 0%,rgba(229,178,93,.13),transparent 70%),rgba(255,255,255,.02)}
+.closing .big{font-size:clamp(20px,2.6vw,30px);font-weight:700;line-height:1.55;color:#f2e5ca;letter-spacing:.01em}
+.closing .small{margin-top:12px;color:var(--dim);font-size:13px}
+.foot{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;color:var(--dim2);font-size:12px;line-height:1.95;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.foot .r{text-align:right}
+.up{margin-top:40px;text-align:center;font-size:12px;color:var(--dim2)}
+.up a{text-decoration:none;border:1px solid var(--line);padding:6px 14px;border-radius:99px}
+
+@media(max-width:980px){
+  .grid4{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .cards3{grid-template-columns:1fr}
+  .symgrid{}
+}
+@media(max-width:760px){
+  .wrap{padding:0 16px 60px}
+  .topin{padding:10px 16px}
+  .topnav{display:none}
+  .hero{padding:42px 0 16px}
+  .grid4,.sys,.twocol,.simgrid{grid-template-columns:1fr}
+  .flowline .foot{display:none}
+  .fc-han{font-size:46px}
+  .simbig{font-size:40px}
+  h2{font-size:27px}
+  .closing{padding:28px 16px}
+  table{font-size:12.5px}
+  th,td{padding:9px 10px}
+}
+.chart-anno{display:flex;gap:8px 22px;flex-wrap:wrap;padding:0 8px 10px;color:var(--dim);font-size:12.5px}
+.chart-anno b{font-family:var(--num);font-weight:600;letter-spacing:.02em}
+.chart-anno .b1{color:#8de7dc}.chart-anno .a1{color:#ffc28c}
+.mob-hint{display:none}
+@media(max-width:760px){
+  .chartwrap{overflow-x:auto}
+  #distchart{min-width:760px}
+  .mob-hint{display:block;padding:0 8px 8px;font-size:12px;color:var(--dim2)}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topin">
+    <div class="brand"><i>牛</i>MR.牛 · 投资认知笔记</div>
+    <nav class="topnav">
+      <a href="#framework">四层框架</a>
+      <a href="#chart">一张图</a>
+      <a href="#sim">运气模拟器</a>
+      <a href="#traps">三个误区</a>
+      <a href="#systems">照进系统</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <div class="kicker">A PROBABILISTIC VIEW OF INVESTING · 2026-12-21</div>
+    <h1><span class="s1">势</span><span class="dot">·</span><span class="s2">能</span><span class="dot">·</span><span class="s3">命</span><span class="dot">·</span><span class="s4">运</span></h1>
+    <p class="sub">同一个好结果，可能是 <b>【能高 × 命强 × 运好】</b>，也可能是 <b>【能低 × 命强 × 运好】</b>。<br>把运气看清楚，才知道该练什么、该守什么、该怕什么。</p>
+    <div class="chips">
+      <span class="chip gold">阅读笔记 · 公众号「投资聚义厅」</span>
+      <span class="chip">概率论视角</span>
+      <span class="chip">示意模型可交互</span>
+      <span class="chip">单文件 · 离线可读</span>
+    </div>
+  </section>
+
+  <section>
+    <div class="quote">
+      <b>【运】是一个必要条件。</b>用概率论来解释就是：<br>
+      【势】生成出一个个概率分布的游戏，好的势就如同高分局，天然容易出正期望的分布。<br>
+      【能】让你尽可能去认知这些分布：形状如何、期望多少、方差如何。<br>
+      【命】是在给定认知的前提下，人会如何行动、如何下注、如何取舍。<br>
+      【运】是最后的结果落在分布上的哪个点。
+      <cite>— 图为用户提供的文章截图（投资聚义厅）原文摘录</cite>
+    </div>
+  </section>
+
+  <section id="framework">
+    <div class="sec-eyebrow"><span class="sec-no">01</span></div>
+    <h2>四层框架：从「分布」到「下注」，再到「那一个点」</h2>
+    <p class="sec-desc">这套框架最值钱的地方，是把「结果」拆成了四个环节：有的可以选，有的可以练，有的必须管，最后一个只能接受。</p>
+
+    <div class="grid4">
+      <article class="card fc s1">
+        <div class="bar"></div>
+        <div class="fc-top"><span class="fc-idx">01 / SETUP</span><span class="pill blue">可以选</span></div>
+        <div class="fc-han">势</div>
+        <div class="fc-en">THE GAME · 你被分到哪张牌桌</div>
+        <blockquote>好的势就像高分局，天然容易出正期望的分布。</blockquote>
+        <dl><dt>对应</dt><dd>市场周期、风格、赛道、时代 β。</dd><dt>能做</dt><dd>选局、等风；不能造风。</dd></dl>
+      </article>
+      <article class="card fc s2">
+        <div class="bar"></div>
+        <div class="fc-top"><span class="fc-idx">02 / EDGE</span><span class="pill gold">可以练</span></div>
+        <div class="fc-han">能</div>
+        <div class="fc-en">COGNITION · 看懂分布</div>
+        <blockquote>什么游戏是正期望低波动，什么游戏是负期望高波动。</blockquote>
+        <dl><dt>对应</dt><dd>研究、数据、回测、样本外、证伪。</dd><dt>能做</dt><dd>把期望做出来，把方差看明白。</dd></dl>
+      </article>
+      <article class="card fc s3">
+        <div class="bar"></div>
+        <div class="fc-top"><span class="fc-idx">03 / SIZING</span><span class="pill violet">必须管</span></div>
+        <div class="fc-han">命</div>
+        <div class="fc-en">ACTION · 怎么下注、怎么取舍</div>
+        <blockquote>在给定认知的前提下，人会如何行动，如何下注，如何取舍。</blockquote>
+        <dl><dt>对应</dt><dd>仓位、止损、分散、风险预算。</dd><dt>能做</dt><dd>不让自己一把出局。</dd></dl>
+      </article>
+      <article class="card fc s4">
+        <div class="bar"></div>
+        <div class="fc-top"><span class="fc-idx">04 / SAMPLE</span><span class="pill red">不可控</span></div>
+        <div class="fc-han">运</div>
+        <div class="fc-en">LUCK · 最后落在哪个点</div>
+        <blockquote>最后的结果落在分布上的哪个点。运，公平而又残酷。</blockquote>
+        <dl><dt>对应</dt><dd>单次结果、一段样本、偶然性。</dd><dt>能做</dt><dd>承认它，然后别信它。</dd></dl>
+      </article>
+    </div>
+
+    <div class="flowline">
+      <span class="fl"><b>势</b> 分布</span><span class="arr">→</span>
+      <span class="fl"><b>能</b> 认知</span><span class="arr">→</span>
+      <span class="fl"><b>命</b> 下注</span><span class="arr">→</span>
+      <span class="fl"><b>运</b> 落点</span>
+      <span class="foot">可控度：能 &gt; 命 &gt; 势 &gt; 运（示意）</span>
+    </div>
+  </section>
+
+  <section id="chart">
+    <div class="sec-eyebrow"><span class="sec-no">02</span></div>
+    <h2>一张图看懂：A 的「幸运」，不等于 B 的「错误」</h2>
+    <p class="sec-desc">A 是负期望但右侧有极值的游戏，B 是正期望、低波动的游戏。看图别只看谁这次赢：<b>一次结果，只是分布上的一个点。</b></p>
+
+    <div class="card chartwrap">
+      <svg id="distchart" viewBox="0 0 1040 500" role="img" aria-label="A 与 B 的示意概率分布：A 期望为负、右侧有极值；B 期望为正、波动较小。A1 是 A 的幸运落点，B1 是 B 的一次普通落点。"></svg>
+      <div class="chart-note">
+        <span class="lg legend-a"><i></i>A 游戏 · 负期望 · 重右尾</span>
+        <span class="lg legend-b"><i></i>B 游戏 · 正期望 · 低波动</span>
+        <span class="lg legend-dot"><i></i>单次结果落点</span>
+        <span style="margin-left:auto">形状为示意，按原文例子重绘</span>
+      </div>
+      <div class="chart-anno">
+        <span><b class="b1">B1</b>　B 的一次普通落点 · 低于期望</span>
+        <span><b class="a1">A1</b>　A 的右尾幸运落点 · 远超 E(B)</span>
+      </div>
+      <div class="mob-hint">← 图表可左右滑动查看 →</div>
+    </div>
+
+    <div class="twocol">
+      <article class="card readcard a">
+        <div class="tag">A · 小强</div>
+        <h3>负期望 · 右侧有极值</h3>
+        <p>期望是负的，但右侧出了极值。小强重仓下去，<b>落在 A1</b>，大幅高于期望值；如果他是「运气 MAX 版」，连续来上三次，就成了股神。</p>
+        <span class="q">→ 值得学的是打法，还是一次幸运？</span>
+      </article>
+      <article class="card readcard b">
+        <div class="tag">B · 小明</div>
+        <h3>正期望 · 波动较小</h3>
+        <p>期望挺不错，且波动比较小。小明重仓下去，<b>落在 B1</b>，比预期要低一些，普普通通。可只要重复得够久，世界会慢慢把期望还给他。</p>
+        <span class="q">→ 一次跑输预期，就该否定它吗？</span>
+      </article>
+    </div>
+
+    <div class="quote" style="border-left-color:var(--red);background:rgba(240,122,114,.055);color:#f0d1c9">
+      「去花上大量时间对小强的打法进行揣摩学习，是这个以成败论英雄社会的常见焦虑症。」<br>
+      <span style="color:var(--dim)">—— 原文把这话说得很重；翻成交易语言：<b>别把右尾的运气，当成可复制的能力。</b></span>
+    </div>
+  </section>
+
+  <section id="sim">
+    <div class="sec-eyebrow"><span class="sec-no">03</span></div>
+    <h2>运气模拟器：单局是点，多局是分布</h2>
+    <p class="sec-desc">下面是一个 <b>纯示意</b> 的概率模型（不是真实市场、不是收益预测）。切换局数，看「盈利概率」怎么随着重复次数变化：赌运气的，会被时间打回原形；靠正期望的，会被时间慢慢抬起来。</p>
+
+    <div class="card simcard">
+      <div class="simhead">
+        <h3>每次「下注」独立抽取一次收益</h3>
+        <div class="seg" id="simSeg" role="tablist" aria-label="选择连续局数">
+          <button type="button" data-h="1" class="on">1 局</button>
+          <button type="button" data-h="5">5 局</button>
+          <button type="button" data-h="20">20 局</button>
+          <button type="button" data-h="60">60 局</button>
+        </div>
+      </div>
+      <div class="simgrid">
+        <div class="simbox a">
+          <div class="who"><b>小强 · A 游戏</b><span>负期望 · 右尾</span></div>
+          <div class="simbig"><span id="simAprob">–</span><small>%</small></div>
+          <div class="simlbl">连续 <b id="simAn">1</b> 局后仍为正收益的概率</div>
+          <div class="simsub">中位收益 <b id="simAmed">–</b> · 最差 5% <b id="simAq5">–</b> · 最好 5% <b id="simAq95">–</b></div>
+        </div>
+        <div class="simbox b">
+          <div class="who"><b>小明 · B 游戏</b><span>正期望 · 低波动</span></div>
+          <div class="simbig"><span id="simBprob">–</span><small>%</small></div>
+          <div class="simlbl">连续 <b id="simBn">1</b> 局后仍为正收益的概率</div>
+          <div class="simsub">中位收益 <b id="simBmed">–</b> · 最差 5% <b id="simBq5">–</b> · 最好 5% <b id="simBq95">–</b></div>
+        </div>
+      </div>
+      <div class="simfoot">
+        示意设定（对数收益）：A = 95% 概率 N(−1.2%, 4%) + 5% 概率 N(+18%, 10%)，期望为负；B = N(+0.8%, 3.2%)，正期望低波动。每个局数模拟 20,000 条路径、同一随机种子，页面打开后在本地计算。仅用于解释「期望 / 方差 / 样本量」，不代表任何真实策略的收益。
+      </div>
+    </div>
+
+    <div class="cards3" style="margin-top:14px">
+      <article class="card trap a">
+        <div class="tno">A 的一次好运</div>
+        <h3>极值会上新闻，期望不会</h3>
+        <p>右尾的故事最抓人：重仓、暴富、三连中。可这些东西在分布里只占一小块面积——它们不因为被看见就更容易复制。</p>
+      </article>
+      <article class="card trap b">
+        <div class="tno">B 的一次平淡</div>
+        <h3>低于预期 ≠ 策略错了</h3>
+        <p>正期望低波动的游戏，单局照样可能落在均值下方。判断它对不对，要看反复抽样之后的均值与回撤，而不是一次「普普通通」。</p>
+      </article>
+      <article class="card trap c">
+        <div class="tno">样本量在说话</div>
+        <h3>局数越多，运气越藏不住</h3>
+        <p>把小强的连胜、小明的普通放回它们各自的分布里：<b>时间会把期望还给每个游戏</b>。所以先定评价周期，再看结果。</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="traps">
+    <div class="sec-eyebrow"><span class="sec-no">04</span></div>
+    <h2>三个最常见的误读</h2>
+    <p class="sec-desc">这套框架最容易被拿去干两件事：替失败找借口（「只是运气差」）和替成功编方法（「他行我也行」）。两个方向都危险。</p>
+
+    <div class="cards3">
+      <article class="card trap a">
+        <div class="tno">TRAP 01</div>
+        <h3>把右尾当方法</h3>
+        <p>只看到小强「能低 × 命强 × 运好」的结果，就去学他的重仓打法。忘了他头顶的幸运光环，也忘了那个分布的期望其实是负的。</p>
+      </article>
+      <article class="card trap b">
+        <div class="tno">TRAP 02</div>
+        <h3>用一次结果判英雄</h3>
+        <p>赢了就封神，亏了就骂策略。单次结果只是抽样的一个点；要看的是：样本量够不够、样本外如何、最坏能坏到哪里。</p>
+      </article>
+      <article class="card trap c">
+        <div class="tno">TRAP 03</div>
+        <h3>把重仓当命硬</h3>
+        <p>「命」不是敢赌，而是下注后还能不能活。正期望 + 仓位过重，也可能被一次左尾打成出局；先活下来，才配谈复利。</p>
+      </article>
+    </div>
+
+    <div class="formula">
+      一个可操作的写法：<code>单次结果 = 势 × 能 × 命 × 运</code> → 拆成能做的：<code>先选好局（势）</code> → <code>把期望验证出来（能）</code> → <code>用仓位保命（命）</code> → <code>对抽样结果保持敬畏（运）</code>。<br>
+      <span style="color:var(--dim2);font-size:12.5px">注意：这不是可精确计算的公式，只是提醒你，别把「运」那一项误当成自己可控。</span>
+    </div>
+  </section>
+
+  <section id="systems">
+    <div class="sec-eyebrow"><span class="sec-no">05</span></div>
+    <h2>照进我们自己的两套系统</h2>
+    <p class="sec-desc">把这篇的框架落到已经发生的事上：一个样本大、结论冷；一个样本只有一个点、还没资格下结论。</p>
+
+    <div class="sys">
+      <article class="card syscard a">
+        <div class="sname"><b>路线 B · 四层漏斗机械版</b><span>TSP 回测 · 2024-01-02 ~ 2026-12-18</span></div>
+        <h3>样本足够大，不能怪运气</h3>
+        <div class="nums">
+          <div><div class="v">−93.16%</div><div class="k">总收益</div></div>
+          <div><div class="v">−93.27%</div><div class="k">最大回撤</div></div>
+          <div><div class="v">961</div><div class="k">交易笔数</div></div>
+          <div><div class="v">18.11%</div><div class="k">胜率</div></div>
+        </div>
+        <p>不是「势能命」都齐了就一定赢：这套机械规则把 L4 换成了成交额代理，且去掉止损、只留止损、只持 60 天、换 2 年样本外，<b>全部为负</b>。这里要信样本，别信「我只是运气差」。</p>
+        <span class="verdict">结论：停用这套机械版</span>
+      </article>
+      <article class="card syscard b">
+        <div class="sname"><b>路线 C · Sequoia-X 对照观察台</b><span>首次单日对照 · 2026-12-18</span></div>
+        <h3>只有一天，还只是一个点</h3>
+        <div class="nums">
+          <div><div class="v">75</div><div class="k">四层漏斗全过</div></div>
+          <div><div class="v">6</div><div class="k">海龟 ∩ 漏斗</div></div>
+          <div><div class="v">60</div><div class="k">RPS突破 ∩ 漏斗</div></div>
+          <div><div class="v">0</div><div class="k">均量突破 ∩ 漏斗</div></div>
+        </div>
+        <p>单日交集不是什么信号，更不是「验证成功」。它的作用是把结果<b>记下来</b>：后续 30–60 个交易日再看双命中名单的分布、回撤和超额——让样本说话。</p>
+        <span class="verdict">结论：只记录，先不下注</span>
+      </article>
+    </div>
+
+    <div class="card do">
+      <h3>读完这篇，下一步只做四件事</h3>
+      <ol>
+        <li><b>先把「牌桌」说清楚：</b>这笔交易赚的是市场 β、赛道趋势，还是自己的选股 α？——别把势错当能。</li>
+        <li><b>把期望验证出来：</b>全样本、样本外、手续费滑点、最大回撤——单笔输赢不算数。</li>
+        <li><b>给「命」立规矩：</b>仓位上限、止损、分散、不杠杆梭哈——任何一次左尾都不能把你打到下不了牌桌。</li>
+        <li><b>对「运」保持敬畏：</b>事先定评价周期，事后只按规则复盘；不要用一次结果改规则，更不要用小强的打法改人生。</li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <div class="closing">
+      <div class="big">「时来天地皆同力，运去英雄不自由。」</div>
+      <div class="small">我们只能把势看大、把能力练真、把仓位管住；<br>至于运，交给概率，敬畏它。</div>
+    </div>
+    <div class="foot">
+      <div>文字来源：公众号「投资聚义厅」文章截图（用户提供，2026-12-21）。本页为阅读笔记与概率思维可视化。<br>图中的分布与模拟均为示意，不代表真实市场、真实策略或收益预测。<br>不构成投资建议。</div>
+      <div class="r">MR.牛 · 投资认知笔记<br>2026-12-21</div>
+    </div>
+    <div class="up"><a href="#top" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;">↑ 回到顶部</a></div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------- 1) 示意分布图 ---------- */
+  (function drawChart(){
+    const svg = document.getElementById('distchart');
+    const W = 1040, H = 500, L = 56, R = 1004, BASE = 402, TOP = 96;
+    const xmin = -1.25, xmax = 3.9;
+    const X = x => L + (x - xmin) / (xmax - xmin) * (R - L);
+    const norm = (x, mu, sd) => {
+      const z = (x - mu) / sd;
+      return Math.exp(-0.5 * z * z) / (sd * Math.sqrt(2 * Math.PI));
+    };
+    // A: 负期望 + 右尾 ; B: 正期望低波动  （示意）
+    const dA = x => 0.90 * norm(x, -0.45, 0.34) + 0.10 * norm(x, 2.72, 0.40);
+    const dB = x => norm(x, 1.02, 0.36);
+    const EA = 0.90 * -0.45 + 0.10 * 2.72;
+    const EB = 1.02;
+
+    let maxD = 0;
+    for (let i = 0; i <= 600; i++) {
+      const x = xmin + (xmax - xmin) * i / 600;
+      maxD = Math.max(maxD, dA(x), dB(x));
+    }
+    const K = (BASE - TOP - 18) / maxD;
+    const Y = d => BASE - d * K;
+
+    const pts = (f) => {
+      const arr = [];
+      for (let i = 0; i <= 520; i++) {
+        const x = xmin + (xmax - xmin) * i / 520;
+        arr.push([X(x), Y(f(x))]);
+      }
+      return arr;
+    };
+    const line = (a) => a.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+    const area = (a) => line(a) + ' L ' + X(xmax).toFixed(1) + ' ' + BASE + ' L ' + X(xmin).toFixed(1) + ' ' + BASE + ' Z';
+
+    const aLine = pts(dA), bLine = pts(dB);
+    let s = '';
+    s += '<defs>' +
+      '<linearGradient id="gBfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fd1c5" stop-opacity=".30"/><stop offset="1" stop-color="#4fd1c5" stop-opacity=".02"/></linearGradient>' +
+      '<linearGradient id="gAfill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5c" stop-opacity=".26"/><stop offset="1" stop-color="#ff9a5c" stop-opacity=".015"/></linearGradient>' +
+      '</defs>';
+    // horizontal grid
+    [0.25, 0.5, 0.75, 1].forEach(f => {
+      const y = BASE - (BASE - TOP) * f;
+      s += `<line x1="${L}" y1="${y.toFixed(1)}" x2="${R}" y2="${y.toFixed(1)}" stroke="rgba(255,255,255,.055)" stroke-width="1"/>`;
+    });
+    // fills and lines
+    s += `<path d="${area(bLine)}" fill="url(#gBfill)"/>`;
+    s += `<path d="${area(aLine)}" fill="url(#gAfill)"/>`;
+    s += `<path d="${line(bLine)}" fill="none" stroke="#4fd1c5" stroke-width="2.6" stroke-linejoin="round"/>`;
+    s += `<path d="${line(aLine)}" fill="none" stroke="#ff9a5c" stroke-width="2.6" stroke-linejoin="round"/>`;
+    // baseline
+    s += `<line x1="${L}" y1="${BASE}" x2="${R}" y2="${BASE}" stroke="rgba(255,255,255,.30)" stroke-width="1.2"/>`;
+    // x ticks
+    for (let t = -1; t <= 3; t++) {
+      const x = X(t);
+      s += `<line x1="${x}" y1="${BASE}" x2="${x}" y2="${BASE + 6}" stroke="rgba(255,255,255,.3)"/>`;
+      s += `<text x="${x}" y="${BASE + 28}" text-anchor="middle" font-size="12.5" fill="#8190a4" font-family="Bahnschrift,Segoe UI,sans-serif">${t}</text>`;
+    }
+    // axis labels
+    s += `<text x="${L}" y="${BASE + 56}" font-size="12" fill="#7b8aa0">← 亏损</text>`;
+    s += `<text x="${R}" y="${BASE + 56}" text-anchor="end" font-size="12" fill="#7b8aa0">盈利 →</text>`;
+    s += `<text x="${(L + R) / 2}" y="${BASE + 56}" text-anchor="middle" font-size="12" fill="#6f7e92">单局结果（示意）</text>`;
+
+    // expectation lines: label at the top band, dashed line down to axis
+    function expLine(xv, color, title, sub) {
+      const x = X(xv);
+      let out = `<line x1="${x.toFixed(1)}" y1="${BASE}" x2="${x.toFixed(1)}" y2="${TOP + 2}" stroke="${color}" stroke-width="1.4" stroke-dasharray="5 5" opacity=".8"/>`;
+      out += `<circle cx="${x.toFixed(1)}" cy="${BASE}" r="3.6" fill="${color}"/>`;
+      out += `<text x="${x.toFixed(1)}" y="${TOP - 30}" text-anchor="middle" font-size="14" font-weight="600" fill="${color}">${title}</text>`;
+      out += `<text x="${x.toFixed(1)}" y="${TOP - 12}" text-anchor="middle" font-size="11.5" fill="#8d9bb0">${sub}</text>`;
+      return out;
+    }
+    s += expLine(EA, '#ffb07a', 'E(A)', '期望为负');
+    s += expLine(EB, '#7de3d7', 'E(B)', '期望为正');
+
+    // single-outcome points: dot sits on the curve
+    function point(xv, yfun, color, label, sub, dy) {
+      const x = X(xv), y = Y(yfun(xv));
+      let out = `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6" fill="${color}" stroke="#0b1322" stroke-width="2.4"/>`;
+      out += `<text x="${x.toFixed(1)}" y="${(y + dy).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="600" fill="${color}" style="paint-order:stroke;stroke:#0b1322;stroke-width:4px">${label}</text>`;
+      out += `<text x="${x.toFixed(1)}" y="${(y + dy + 18).toFixed(1)}" text-anchor="middle" font-size="11.5" fill="#a4b0c2" style="paint-order:stroke;stroke:#0b1322;stroke-width:4px">${sub}</text>`;
+      return out;
+    }
+    s += point(0.44, dB, '#8de7dc', 'B1', '低于预期 · 普普通通', -32);
+    s += point(2.99, dA, '#ffc28c', 'A1', '远超 E(B) · 好运 MAX', -34);
+
+    // right-tail callout
+    const cxx = X(2.72);
+    s += `<text x="${cxx}" y="${TOP + 4}" text-anchor="middle" font-size="11.5" fill="#c48d65">▲ 右侧极值（小概率）</text>`;
+    s += `<line x1="${cxx}" y1="${TOP + 12}" x2="${cxx}" y2="${Y(dA(2.72)) - 6}" stroke="#c48d65" stroke-width="1" opacity=".55" stroke-dasharray="3 4"/>`;
+
+    // top notes
+    s += `<text x="${L}" y="22" font-size="12" fill="#8190a4">概率密度</text>`;
+    s += `<text x="${R}" y="22" text-anchor="end" font-size="12" fill="#6f7e92">图：根据原文 A / B 分布例子绘制的示意图</text>`;
+    svg.innerHTML = s;
+  })();
+
+  /* ---------- 2) 运气模拟器 ---------- */
+  (function sim(){
+    const HORIZONS = [1, 5, 20, 60];
+    const PATHS = 20000;
+    function mulberry32(a){ return function(){ a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+    function makeGauss(rng){
+      return function(){
+        let u = 0, v = 0;
+        while (u === 0) u = rng();
+        while (v === 0) v = rng();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      };
+    }
+    const rng = mulberry32(20261221);
+    const gauss = makeGauss(rng);
+    const stats = { A: {}, B: {} };
+    const store = { A: {}, B: {} };
+    HORIZONS.forEach(h => { store.A[h] = new Float64Array(PATHS); store.B[h] = new Float64Array(PATHS); });
+    for (let p = 0; p < PATHS; p++) {
+      // A: 95% N(-1.2%,4%) + 5% N(+18%,10%)   (对数收益)
+      let sA = 0, sB = 0;
+      for (let i = 1; i <= 60; i++) {
+        const zA = gauss();
+        const isTail = rng() < 0.05;
+        sA += isTail ? (0.18 + 0.10 * zA) : (-0.012 + 0.04 * zA);
+        sB += 0.008 + 0.032 * gauss();
+        if (i === 1 || i === 5 || i === 20 || i === 60) {
+          store.A[i][p] = sA; store.B[i][p] = sB;
+        }
+      }
+    }
+    function pct(arrSorted, q){ const i = (arrSorted.length - 1) * q; const lo = Math.floor(i), hi = Math.ceil(i); return arrSorted[lo] + (arrSorted[hi] - arrSorted[lo]) * (i - lo); }
+    HORIZONS.forEach(h => {
+      ['A','B'].forEach(k => {
+        const arr = Array.from(store[k][h]).sort((a,b)=>a-b);
+        const pos = arr.filter(v => v > 0).length / arr.length;
+        stats[k][h] = {
+          prob: Math.round(pos * 100),
+          med: (Math.exp(pct(arr, .5)) - 1) * 100,
+          q5: (Math.exp(pct(arr, .05)) - 1) * 100,
+          q95: (Math.exp(pct(arr, .95)) - 1) * 100
+        };
+      });
+    });
+    const fmt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
+    const seg = document.getElementById('simSeg');
+    function show(h){
+      const a = stats.A[h], b = stats.B[h];
+      document.getElementById('simAprob').textContent = a.prob;
+      document.getElementById('simBprob').textContent = b.prob;
+      document.getElementById('simAn').textContent = h;
+      document.getElementById('simBn').textContent = h;
+      document.getElementById('simAmed').textContent = fmt(a.med);
+      document.getElementById('simBmed').textContent = fmt(b.med);
+      document.getElementById('simAq5').textContent = fmt(a.q5);
+      document.getElementById('simBq5').textContent = fmt(b.q5);
+      document.getElementById('simAq95').textContent = fmt(a.q95);
+      document.getElementById('simBq95').textContent = fmt(b.q95);
+      seg.querySelectorAll('button').forEach(btn => btn.classList.toggle('on', String(btn.dataset.h) === String(h)));
+    }
+    seg.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (b) show(Number(b.dataset.h));
+    });
+    show(1);
+  })();
+
+})();
+</script>
+</body>
+</html>
